@@ -9,7 +9,11 @@ read -r offset <<<"$(sfdisk -l -q -o START "$source" | tail -1)"
 fstype=$(blkid --probe -o value -s TYPE --offset $((offset*512)) "$source")
 
 offsetopt="offset=$((offset*512))"
-timeopt="time_offset=-420"
+
+# The car writes FAT timestamps in US Pacific time (PST/PDT), so derive
+# the offset from that zone rather than hardcoding -420 (PDT only).
+z=$(TZ=America/Los_Angeles date +%z)
+timeopt="time_offset=$(( ${z:0:1}1 * (10#${z:1:2}*60 + 10#${z:3:2}) ))"
 
 case $fstype in
   vfat)
