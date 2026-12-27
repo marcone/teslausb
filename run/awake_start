@@ -174,11 +174,12 @@ else
       elif [[ -n "${TESLA_BLE_VIN:+x}" ]]
       # Use Tesla BLE API to enable Sentry Mode
       then
-        if /root/bin/tesla-control -ble -key-file /root/.ble/key_private.pem -vin "${TESLA_BLE_VIN^^}" sentry-mode on
+        if BLE_response=$(/root/bin/tesla-control -ble -key-file /root/.ble/key_private.pem -vin "${TESLA_BLE_VIN^^}" sentry-mode on 2>&1)
         then
           log "Tesla BLE: Command sent to enable Sentry Mode."
         else
-          log "Tesla BLE: Failed to set Sentry Mode."
+          # the log gets shared, and some errors include the VIN
+          log "Tesla BLE: Failed to enable Sentry Mode: ${BLE_response//"${TESLA_BLE_VIN^^}"/<VIN>}"
         fi
       elif [[ -n "${KEEP_AWAKE_WEBHOOK_URL:+x}" ]]
       # Use webhook to send start command
