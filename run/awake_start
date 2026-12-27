@@ -178,7 +178,9 @@ else
         then
           log "Tesla BLE: Command sent to enable Sentry Mode."
         else
-          # the log gets shared, and some errors include the VIN
+          # the log gets shared, and some errors include the VIN and the car's
+          # Bluetooth name, which is a hash of the VIN
+          BLE_response=$(sed -E 's/S[0-9a-f]{16}C/<name>/g' <<< "$BLE_response")
           log "Tesla BLE: Failed to enable Sentry Mode: ${BLE_response//"${TESLA_BLE_VIN^^}"/<VIN>}"
         fi
       elif [[ -n "${KEEP_AWAKE_WEBHOOK_URL:+x}" ]]
